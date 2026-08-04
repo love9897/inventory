@@ -2,16 +2,19 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Controller;
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
-use App\Http\Controllers\Controller;
 
 class ProductController extends Controller
 {
     // Get products
     public function index(Request $request)
     {
+        Gate::authorize('viewAny', Product::class);
+
         $user = $request->user();
 
         // Admin can see all products. Vendor can see only their own products.
@@ -30,6 +33,8 @@ class ProductController extends Controller
     // Create product
     public function store(Request $request)
     {
+        Gate::authorize('create', Product::class);
+
         $data = $request->validate([
             'category_id' => 'required|exists:categories,id',
             'name' => 'required|string|max:255',
@@ -55,9 +60,7 @@ class ProductController extends Controller
     // Get one product
     public function show(Request $request, Product $product)
     {
-        if (! $this->canManageProduct($request, $product)) {
-            return response()->json(['message' => 'You cannot access this product.'], 403);
-        }
+        Gate::authorize('view', $product);
 
         return response()->json($product->load('category'));
     }
@@ -65,9 +68,7 @@ class ProductController extends Controller
     // Update product
     public function update(Request $request, Product $product)
     {
-        if (! $this->canManageProduct($request, $product)) {
-            return response()->json(['message' => 'You cannot update this product.'], 403);
-        }
+        Gate::authorize('update', $product);
 
         $data = $request->validate([
             'category_id' => 'sometimes|exists:categories,id',
@@ -91,20 +92,10 @@ class ProductController extends Controller
     // Delete product
     public function destroy(Request $request, Product $product)
     {
-        if (! $this->canManageProduct($request, $product)) {
-            return response()->json(['message' => 'You cannot delete this product.'], 403);
-        }
+        Gate::authorize('delete', $product);
 
         $product->delete();
 
         return response()->json(['message' => 'Product deleted successfully.']);
-    }
-
-    // Check whether the logged-in user owns this product or is an admin.
-    private function canManageProduct(Request $request, Product $product)
-    {
-        $user = $request->user();
-
-        return $user->role === 'admin' || $product->vendor_id === $user->id;
     }
 }
