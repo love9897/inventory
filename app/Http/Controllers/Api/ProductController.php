@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\ProductResource;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
 {
@@ -63,7 +65,7 @@ class ProductController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        return response()->json($products);
+        return ProductResource::collection($products);
     }
 
     // Create product
@@ -79,18 +81,27 @@ class ProductController extends Controller
             'price' => 'required|numeric|min:0',
             'stock' => 'nullable|integer|min:0',
             'status' => 'nullable|in:active,inactive',
-            'image' => 'nullable|string|max:255',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ]);
 
         // vendor_id is always taken from the logged-in user.
         $data['vendor_id'] = $request->user()->id;
 
+        // Upload image
+        if ($request->hasFile('image')) {
+
+            $path = $request->file('image')->store('products', 'public');
+
+            // Store image path in database
+            $data['image'] = $path;
+        }
+
         $product = Product::create($data);
 
-        return response()->json([
-            'message' => 'Product created successfully.',
-            'product' => $product->load('category'),
-        ], 201);
+        return ProductResource::make($product->load('category'))
+            ->additional(['message' => 'Product created successfully.'])
+            ->response()
+            ->setStatusCode(201);
     }
 
     // Get one product
@@ -98,7 +109,7 @@ class ProductController extends Controller
     {
         Gate::authorize('view', $product);
 
-        return response()->json($product->load('category'));
+        return ProductResource::make($product->load('category'));
     }
 
     // Update product
@@ -114,15 +125,21 @@ class ProductController extends Controller
             'price' => 'sometimes|numeric|min:0',
             'stock' => 'sometimes|integer|min:0',
             'status' => 'sometimes|in:active,inactive',
-            'image' => 'nullable|string|max:255',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ]);
+
+        if ($request->hasFile('image')) {
+            if ($product->image) {
+                Storage::disk('public')->delete($product->image);
+            }
+
+            $data['image'] = $request->file('image')->store('products', 'public');
+        }
 
         $product->update($data);
 
-        return response()->json([
-            'message' => 'Product updated successfully.',
-            'product' => $product->fresh()->load('category'),
-        ]);
+        return ProductResource::make($product->fresh()->load('category'))
+            ->additional(['message' => 'Product updated successfully.']);
     }
 
     // Delete product
