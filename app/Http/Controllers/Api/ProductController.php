@@ -10,22 +10,58 @@ use Illuminate\Validation\Rule;
 
 class ProductController extends Controller
 {
-    // Get products
+    // Search, filter and paginate products
     public function index(Request $request)
     {
         Gate::authorize('viewAny', Product::class);
 
+        $filters = $request->validate([
+            'search' => 'nullable|string|max:255',
+            'category' => 'nullable|string|max:255',
+            'status' => 'nullable|in:active,inactive',
+            'min_price' => 'nullable|numeric|min:0',
+            'max_price' => 'nullable|numeric|min:0|gte:min_price',
+            'sort_by' => 'nullable|in:name,price,stock,created_at',
+            'sort_order' => 'nullable|in:asc,desc',
+            'page' => 'nullable|integer|min:1',
+        ]);
+
         $user = $request->user();
+        $query = Product::query()->with('category');
 
         // Admin can see all products. Vendor can see only their own products.
-        if ($user->role === 'admin') {
-            $products = Product::with('category')->latest()->get();
-        } else {
-            $products = Product::where('vendor_id', $user->id)
-                ->with('category')
-                ->latest()
-                ->get();
+        if ($user->role !== 'admin') {
+            $query->where('vendor_id', $user->id);
         }
+
+        if ($request->filled('search')) {
+            $query->where('name', 'like', '%'.$filters['search'].'%');
+        }
+
+        if ($request->filled('category')) {
+            $query->whereHas('category', function ($categoryQuery) use ($filters) {
+                $categoryQuery->where('name', 'like', '%'.$filters['category'].'%');
+            });
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', $filters['status']);
+        }
+
+        if ($request->filled('min_price')) {
+            $query->where('price', '>=', $filters['min_price']);
+        }
+
+        if ($request->filled('max_price')) {
+            $query->where('price', '<=', $filters['max_price']);
+        }
+
+        $sortBy = $filters['sort_by'] ?? 'created_at';
+        $sortOrder = $filters['sort_order'] ?? 'desc';
+
+        $products = $query->orderBy($sortBy, $sortOrder)
+            ->paginate(15)
+            ->withQueryString();
 
         return response()->json($products);
     }
