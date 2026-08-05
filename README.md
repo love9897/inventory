@@ -31,17 +31,21 @@ product-list cache is cleared; other application cache is kept.
 
 ### 3. Which indexes did you add, and which query does each one help?
 
-No extra custom performance indexes were added. The current schema has:
+The project uses these indexes:
 
 - Primary keys for direct record lookup.
 - `products.sku` unique index for SKU uniqueness/lookups.
 - Foreign-key indexes for product vendor/category, order customer, and order-item
   order/product/vendor relationships. They support product ownership/category
   filters, vendor order `whereHas` queries, and loading order items.
+- `products.status` for status filtering.
+- `products.price` for price range filters and price sorting.
+- `products.name`, `products.stock`, and `products.created_at` for supported sorting.
+- `products(vendor_id, status)` for a vendor's active/inactive product list.
+- `order_items(vendor_id, order_id)` for vendor order lookups.
 
-At higher traffic, I would check slow queries with `EXPLAIN` before adding more
-indexes. Possible indexes are `products(vendor_id, status, category_id)` for vendor
-product filters and `order_items(vendor_id, order_id)` for vendor order queries.
+The name index helps sorting and prefix searches. The current `%search%` query cannot
+fully use a normal name index; a future full-text search can improve that case.
 
 ### 4. How are prices stored, and why?
 
@@ -65,4 +69,5 @@ indexes based on real queries, and move non-critical work such as emails to queu
   at a time.
 - A product change clears all product-list cache pages. This is safe and simple.
   More targeted cache clearing can be added later with Redis.
-- No custom composite indexes were added without checking real production queries.
+- Extra indexes should still be checked with `EXPLAIN`, because too many indexes make
+  product create and update queries slower.
