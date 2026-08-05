@@ -12,5 +12,5 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
 
     Route::apiResource('products', ProductController::class);
-    Route::apiResource('orders', OrderController::class);
+    Route::apiResource('orders', OrderController::class)->only(['store', 'show']);
 });
