@@ -9,10 +9,13 @@ use Illuminate\Validation\ValidationException;
 
 class OrderService
 {
+    public function __construct(private readonly ProductListService $productListService)
+    {
+    }
 
     public function create(array $data): Order
     {
-        return DB::transaction(function () use ($data): Order {
+        $order = DB::transaction(function () use ($data): Order {
             $productIds = array_column($data['items'], 'product_id');
             sort($productIds);
 
@@ -66,5 +69,9 @@ class OrderService
 
             return $order->load(['customer', 'items.product']);
         });
+
+        $this->productListService->clearCache();
+
+        return $order;
     }
 }
