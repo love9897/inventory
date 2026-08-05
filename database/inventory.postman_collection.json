@@ -1,0 +1,444 @@
+{
+  "info": {
+    "_postman_id": "f3cd64ff-4eee-452c-89f1-7cd6af34258b",
+    "name": "inventory",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "25840739"
+  },
+  "item": [
+    {
+      "name": "register",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "name",
+              "value": "priya",
+              "type": "text",
+              "uuid": "7043dec7-5662-4b6c-8fa9-46b8149714c6"
+            },
+            {
+              "key": "email",
+              "value": "priya123@gmail.com",
+              "type": "text",
+              "uuid": "0317a8f5-f2f7-4ba2-a248-397c452122b7"
+            },
+            {
+              "key": "password",
+              "value": "12345678",
+              "type": "text",
+              "uuid": "cbf98405-c3a2-4495-8980-dd74683f0091"
+            },
+            {
+              "key": "password_confirmation",
+              "value": "12345678",
+              "type": "text",
+              "uuid": "611a168a-609c-4dcc-8eb5-7bbf4289f6dd"
+            }
+          ]
+        },
+        "url": {
+          "raw": "http://127.0.0.1:8000/api/register",
+          "protocol": "http",
+          "host": [
+            "127",
+            "0",
+            "0",
+            "1"
+          ],
+          "port": "8000",
+          "path": [
+            "api",
+            "register"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "logout",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "2|maQotLcXca7nPxCpR9tksrfGJQyzQ1IFMRszSad4c130d1b9",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "name",
+              "value": "love",
+              "type": "text"
+            },
+            {
+              "key": "email",
+              "value": "love123@gmail.com",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "12345678",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "http://127.0.0.1:8000/api/logout",
+          "protocol": "http",
+          "host": [
+            "127",
+            "0",
+            "0",
+            "1"
+          ],
+          "port": "8000",
+          "path": [
+            "api",
+            "logout"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "login",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "email",
+              "value": "ajay123@gmail.com",
+              "type": "text",
+              "uuid": "8b0ce403-7f57-4e3f-943b-ffe737c62a07"
+            },
+            {
+              "key": "password",
+              "value": "98745632",
+              "type": "text",
+              "uuid": "ec13c049-6b3f-4f25-af9f-f926e291a50d"
+            }
+          ]
+        },
+        "url": {
+          "raw": "http://127.0.0.1:8000/api/login",
+          "protocol": "http",
+          "host": [
+            "127",
+            "0",
+            "0",
+            "1"
+          ],
+          "port": "8000",
+          "path": [
+            "api",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "products-create",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{auth_secret_11f6}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"category_id\": 1,\r\n    \"name\": \"Samsung Galaxy S25\",\r\n    \"sku\": \"SGS25-002\",\r\n    \"description\": \"Latest Samsung smartphone with 256GB storage.\",\r\n    \"price\": 79999.99,\r\n    \"stock\": 50,\r\n    \"status\": \"active\",\r\n    \"image\": \"products/samsung-s25.jpg\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://127.0.0.1:8000/api/products",
+          "protocol": "http",
+          "host": [
+            "127",
+            "0",
+            "0",
+            "1"
+          ],
+          "port": "8000",
+          "path": [
+            "api",
+            "products"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "products-get",
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://127.0.0.1:8000/api/products?search=Cotton Crew Neck T-Shirt",
+          "protocol": "http",
+          "host": [
+            "127",
+            "0",
+            "0",
+            "1"
+          ],
+          "port": "8000",
+          "path": [
+            "api",
+            "products"
+          ],
+          "query": [
+            {
+              "key": "category",
+              "value": "groceries",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "max_price",
+              "value": "3000",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "min_price",
+              "value": "2000",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "search",
+              "value": "Cotton Crew Neck T-Shirt",
+              "type": "text"
+            },
+            {
+              "key": "sort_by",
+              "value": "price",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "sort_order",
+              "value": "asc",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "status",
+              "value": "inactive",
+              "type": "text",
+              "disabled": true
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "single-product",
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": ""
+        },
+        "url": {
+          "raw": "http://127.0.0.1:8000/api/products/3",
+          "protocol": "http",
+          "host": [
+            "127",
+            "0",
+            "0",
+            "1"
+          ],
+          "port": "8000",
+          "path": [
+            "api",
+            "products",
+            "3"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "update-products",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "7|MURBdl6EkVRIrEmQoFj9toVtFaYIsWyFDUQK1v7Zaf496d9d",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text",
+            "disabled": true
+          }
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "image",
+              "type": "file",
+              "uuid": "bf3af5e8-42aa-4784-8947-ceef7e34371f",
+              "src": "/C:/Users/suman/Pictures/42319030.jpg"
+            },
+            {
+              "key": "_method",
+              "value": "Put",
+              "type": "text",
+              "uuid": "0b14fce3-04c7-4a42-968d-7e2c00f1808a"
+            },
+            {
+              "key": "name",
+              "value": "Mechanical Keyboard",
+              "type": "text",
+              "uuid": "5dfbb754-1eb1-4baf-baa1-c7a9f92312c5"
+            }
+          ]
+        },
+        "url": {
+          "raw": "http://127.0.0.1:8000/api/products/4",
+          "protocol": "http",
+          "host": [
+            "127",
+            "0",
+            "0",
+            "1"
+          ],
+          "port": "8000",
+          "path": [
+            "api",
+            "products",
+            "4"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "post-orders",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "9|OdUqzRK9CZTeWYvYYpIdpxMSvsojBKSaX46vWCOhd3ff1dca",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"customer_id\": 2,\r\n  \"items\": [\r\n    {\r\n      \"product_id\": 2,\r\n      \"quantity\": 2\r\n    },\r\n    {\r\n      \"product_id\": 5,\r\n      \"quantity\": 1\r\n    }\r\n  ]\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://127.0.0.1:8000/api/orders",
+          "protocol": "http",
+          "host": [
+            "127",
+            "0",
+            "0",
+            "1"
+          ],
+          "port": "8000",
+          "path": [
+            "api",
+            "orders"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "auth_secret_11f6",
+      "secret": true
+    }
+  ]
+}
